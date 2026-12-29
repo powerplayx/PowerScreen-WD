@@ -34,6 +34,7 @@ The HONOR device connected to ADB as `192.168.1.138:37363`.
 | Broadcast off | **PASS** | Tapping the standby control changed `advertising=true` to `advertising=false`, `phase=READY`; UI returned to “Broadcast is off”. |
 | UIBC touch | **PARTIAL** | The app sent HIDC reports: `writeContacts: 1 contacts`, `wrote 200 bytes (usage=0)`. A tap changed Windows pointer/UI state. Full accuracy, multi-touch, and pen were not validated; see follow-up below. |
 | Release APK smoke test | **PASS (limited)** | With Shizuku/root absent, the release APK first showed **UNAVAILABLE**. After starting the ADB helper it showed ready/off, and after the broadcast tap logs showed `setWfdInfo success` and `startListening success`; [screenshot 06](06-release-standby-advertising.png) shows the advertising standby UI. The Windows end-to-end session was not repeated on the release build. |
+| Published 1.40 release smoke test | **PASS (limited)** | After publishing v1.40, the release APK was installed as `versionName=1.40`, `versionCode=140`. The ADB helper was accepted as shell UID 2000 (`starting uid=2000`, `Helper state: absent -> running uid=2000`), and the broadcast tap logged `setWfdInfo success` and `startListening success; Primary Sink on port 7236`. The UI showed **v1.40** and **STANDBY** ([screenshot 07](07-release-1.40-advertising.png)). This was an Android-side smoke test; the Windows connection was not repeated. |
 
 ## Evidence images
 
@@ -43,6 +44,7 @@ The HONOR device connected to ADB as `192.168.1.138:37363`.
 4. [End-connection confirmation](04-end-connection-confirmation.png)
 5. [Standby after the connection ended](05-returned-to-standby.png)
 6. [Release build advertising — standby](06-release-standby-advertising.png)
+7. [Published 1.40 release advertising — standby](07-release-1.40-advertising.png)
 
 Additional captured files: [release logcat](release-logcat.txt), [selected Windows-session logcat lines](windows-session-excerpt.txt), and [Windows environment/WLAN events](windows-environment.txt).
 
@@ -54,9 +56,15 @@ Additional captured files: [release logcat](release-logcat.txt), [selected Windo
 - **Release-build Shizuku prompt.** The release build showed UNAVAILABLE when neither Shizuku nor root was available, as expected. Shizuku is not installed on this test tablet, so the GUI Shizuku authorization path itself was not exercised.
 - **Transient unrelated Android source.** After the Windows session ended, the tablet briefly received a session from an Android 17 source (`Server: stagefright/1.2 (Linux;Android 17)`), which was already gone by the next status check. It was not initiated by this test and is not counted as a result.
 
+## Follow-up after publishing v1.40
+
+On 2026-12-29 the published release APK (`PowerScreen-WD-1.40.apk`) was installed on the HONOR Pad X7 and verified as `versionName=1.40` / `versionCode=140`. The ADB helper started as shell UID 2000 from the installed APK and was accepted by the app. Enabling broadcast produced `setWfdInfo success` and `startListening success; Primary Sink on port 7236`; the tablet UI showed **v1.40** and **STANDBY — Windows · Press Win + K**. Broadcasting was then turned off, the helper was stopped (no helper processes remained), and the tablet was returned to its launcher.
+
+A second check of the Xiaomi Pad 5 the same day again found it only as an MTP/WPD device: ADB had no interface, the previous network endpoint `192.168.1.140` refused connections on 37183/5555, no `_adb-tls-connect` mDNS service existed for it, and ports 30000–50000 were closed. The requested “mi5” test therefore remains blocked; it is not substituted by the HONOR results above.
+
 ## Cleanup state
 
-- Final installed build at test time: **release 1.0.0** (build 100) on the HONOR Pad X7.
+- Final installed build after the follow-up: **release 1.40** (build 100, versionCode 140) on the HONOR Pad X7.
 - Broadcasting turned off; helper process stopped; no helper processes remained.
 - Windows Wi-Fi Direct virtual adapters are disconnected.
 - Tablet left at its launcher.

@@ -19,6 +19,7 @@ Use JDK 17 and Android SDK Platform 36 with Build-Tools 36.0.0. From PowerShell 
 - Lint/static analysis: `.\gradlew.bat :app:lintDebug :wfd-helper:lintDebug :app:detekt --no-daemon --console=plain --stacktrace`. Add `:app:detektDebug` for type-resolved Kotlin rules.
 - Debug APK: `.\gradlew.bat :app:assembleDebug --no-daemon --console=plain --stacktrace`.
 - Release APK: `.\gradlew.bat :app:assembleRelease --no-daemon --console=plain --stacktrace`.
+- Version metadata comes from `build-number.txt` (currently `100`): `versionName = 0.4 + build/100` (1.40 at build 100), `versionCode = 40 + build` (140 at build 100). Override one build with `-PbuildNumber=N`; increment the file only after a successful release.
 - Run one Gradle invocation at a time; never parallelize Gradle or leave a daemon running. Add `--stacktrace` on compile failures and check exit status.
 - A focused test is the default loop; run the broad suite once at the end of a settled pass. Reuse still-valid evidence.
 
@@ -42,4 +43,4 @@ Use JDK 17 and Android SDK Platform 36 with Build-Tools 36.0.0. From PowerShell 
 
 ## Upstream
 
-Upstream project: <https://github.com/Morishima-Yoru/Mirax>. This fork has no independent public release channel yet; do not push, publish, or open upstream issues on the user's behalf without explicit permission.
+Upstream project: <https://github.com/Morishima-Yoru/Mirax>. Public fork and release channel: <https://github.com/powerplayx/PowerScreen-WD>. Do not open upstream issues on the user's behalf without explicit permission.

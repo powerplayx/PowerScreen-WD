@@ -1,3 +1,23 @@
+import java.util.Locale
+
+// Versioning follows the Power* release rule:
+//     versionName = 0.4 + build / 100      (build 100 -> 1.40, build 101 -> 1.41)
+//     versionCode = 40 + build
+//
+// Resolution order: -PbuildNumber=N, BUILD_NUMBER environment variable, then
+// build-number.txt. The counter starts at 100 to stay ahead of the earlier
+// versionCode 100 artifact; increment build-number.txt after a successful release.
+val buildNumberText = providers.gradleProperty("buildNumber").orNull
+    ?: System.getenv("BUILD_NUMBER")
+    ?: rootProject.file("build-number.txt").let { file ->
+        if (file.isFile) file.readText().trim() else "0"
+    }
+val buildNumber = buildNumberText.toIntOrNull()
+    ?: throw GradleException("Build number must be an integer (found '$buildNumberText').")
+if (buildNumber < 100) throw GradleException("Build number must be at least 100 (found $buildNumber).")
+val computedVersionName = String.format(Locale.US, "%.2f", 0.4 + buildNumber / 100.0)
+val computedVersionCode = 40 + buildNumber
+
 // Trial opt-in only: Shizuku-only privilege policy. Production default stays false.
 val trialShizukuOnlyBuild: Boolean = providers.gradleProperty("miraxTrialShizukuOnly").orNull == "true"
 
@@ -15,8 +35,8 @@ android {
         applicationId = "com.powerscreen.wd"
         minSdk = 34
         targetSdk = 34
-        versionCode = 100
-        versionName = "1.0.0"
+        versionCode = computedVersionCode
+        versionName = computedVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "TRIAL_SHIZUKU_ONLY", trialShizukuOnlyBuild.toString())
     }

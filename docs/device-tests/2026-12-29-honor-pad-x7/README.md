@@ -4,6 +4,8 @@
 
 **End-to-end projection passed on the HONOR Pad X7 (`JMS-L09`), Android 15.** The tablet installed and launched PowerScreen WD, started the WFD primary-sink beacon, was selected as a Windows wireless display, displayed live Windows desktop frames, and returned cleanly to standby after **End connection**.
 
+> **Version note:** This test was run on build 100, which was `versionName 1.0.0` / `versionCode 100` at test time. The first public GitHub release uses the same build 100 with version metadata changed to `versionName 1.40` / `versionCode 140`; no application behavior code changed.
+
 The requested “mi5” target could not be tested. The only device initially visible to ADB was a Xiaomi Pad 5 (`nabu`, `21051182G`), and it was offline. Local test records identify that tablet as Android 13 and unrooted; PowerScreen WD requires Android 14+ and Shizuku or root. If “mi5” meant a separate Mi 5 phone, it never appeared in ADB.
 
 ## Devices
@@ -20,7 +22,7 @@ The HONOR device connected to ADB as `192.168.1.138:37363`.
 
 | Test | Result | Evidence |
 |---|---|---|
-| Install APK | **PASS** | [Debug APK](../../../dist/PowerScreen-WD-1.0.0-debug.apk): `adb install -r` reported `Success`. Release APK later installed with `Success` too. |
+| Install APK | **PASS** | Debug APK (build 100, then versionName 1.0.0): `adb install -r` reported `Success`. Release APK later installed with `Success` too. |
 | Launch UI | **PASS** | `MainActivity` resumed; standby UI showed **PowerScreen**, v1.0.0, and the device name “Honor Pad X7”. |
 | Manual ADB helper | **PASS** | Helper process ran as `shell` UID 2000 from the installed APK; log: `starting uid=2000`, `listening on 127.0.0.1:24638`. App accepted it: `owner=HELPER phase=READY`. |
 | WFD sink advertising | **PASS** | Debug and release logs both show `setWfdInfo success` and `startListening success; Primary Sink on port 7236`; name `Honor Pad X7`; modes included `1340x800@60`. |
@@ -54,7 +56,7 @@ Additional captured files: [release logcat](release-logcat.txt), [selected Windo
 
 ## Cleanup state
 
-- Final installed build: **release 1.0.0** (`PowerScreen-WD-1.0.0.apk`) on the HONOR Pad X7.
+- Final installed build at test time: **release 1.0.0** (build 100) on the HONOR Pad X7.
 - Broadcasting turned off; helper process stopped; no helper processes remained.
 - Windows Wi-Fi Direct virtual adapters are disconnected.
 - Tablet left at its launcher.
@@ -64,7 +66,7 @@ Additional captured files: [release logcat](release-logcat.txt), [selected Windo
 1. Install the matching APK and start the helper from the installed APK as shell UID 2000:
 
    ```powershell
-   adb -s <serial> install -r dist\PowerScreen-WD-1.0.0-debug.apk
+   adb -s <serial> install -r dist\PowerScreen-WD-1.40-debug.apk
    $apk = (adb -s <serial> shell pm path com.powerscreen.wd) -replace 'package:',''
    adb -s <serial> shell "CLASSPATH=$apk app_process /system/bin com.powerscreen.wd.helper.Helper"
    ```

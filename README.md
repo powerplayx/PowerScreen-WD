@@ -4,6 +4,8 @@ PowerScreen WD turns an **Android 14+ device into a wireless second screen for W
 
 The Android app owns the receiver: Wi-Fi Direct discovery, WFD advertisement, RTSP negotiation, H.264/LPCM playback, and UIBC touch/stylus input. This repository is the **PowerScreen WD** distribution of the MIT-licensed [Mirax](https://github.com/Morishima-Yoru/Mirax) receiver, rebranded and rebuilt for the PowerScreen project. See [Upstream and license](#upstream-and-license).
 
+GitHub: <https://github.com/powerplayx/PowerScreen-WD> · Latest release: [v1.40](https://github.com/powerplayx/PowerScreen-WD/releases/tag/v1.40)
+
 > **Important:** a stock, unprivileged APK cannot advertise an Android device as a Miracast sink. Android protects `WifiP2pManager.setWfdInfo()` with the signature-level `CONFIGURE_WIFI_DISPLAY` permission. PowerScreen WD therefore needs **Shizuku**, **root**, or (for debug builds) a manual ADB helper. This is a platform restriction, not an app permission the user can grant in Settings.
 >
 > Receiver compatibility also depends on the device's Wi-Fi firmware and OEM implementation. Windows must have a Wi-Fi adapter/driver that supports Miracast sending.
@@ -21,11 +23,11 @@ Supported media path: H.264 video and LPCM audio over unicast RTP, with optional
 
 ## Install
 
-1. Use the release APK in [`dist/PowerScreen-WD-1.0.0.apk`](dist/PowerScreen-WD-1.0.0.apk), or build it yourself as `app/build/outputs/apk/release/app-release.apk`.
+1. Use the release APK in [`dist/PowerScreen-WD-1.40.apk`](dist/PowerScreen-WD-1.40.apk), or build it yourself as `app/build/outputs/apk/release/app-release.apk`.
 2. Install it on the Android device:
 
    ```powershell
-   adb install -r dist\PowerScreen-WD-1.0.0.apk
+   adb install -r dist\PowerScreen-WD-1.40.apk
    ```
 
    You can also copy the APK to the device and open it with a file manager. Allow installation from that file manager when Android asks.
@@ -51,7 +53,7 @@ If Magisk, KernelSU, or another `su` provider grants UID 0, PowerScreen WD detec
 
 ### Option C — manual ADB helper (debug builds)
 
-For development or debugging without Shizuku/root, install [`dist/PowerScreen-WD-1.0.0-debug.apk`](dist/PowerScreen-WD-1.0.0-debug.apk), then start the embedded helper from a PC with USB debugging enabled:
+For development or debugging without Shizuku/root, install [`dist/PowerScreen-WD-1.40-debug.apk`](dist/PowerScreen-WD-1.40-debug.apk), then start the embedded helper from a PC with USB debugging enabled:
 
 ```powershell
 pwsh -File tools/adb-helper/powerscreen-adb-helper.ps1 -Action start -Serial <serial>
@@ -102,6 +104,23 @@ Common checks:
 .\gradlew.bat :app:testDebugUnitTest --console=plain
 .\gradlew.bat :app:lintDebug :wfd-helper:lintDebug --console=plain
 ```
+
+### Version and build number
+
+The release version follows the requested rule:
+
+```text
+versionName = 0.4 + build / 100      (build 100 = 1.40, build 101 = 1.41)
+versionCode = 40 + build            (build 100 = 140, build 101 = 141)
+```
+
+[`build-number.txt`](build-number.txt) stores the current build number (`100`). Override it for a one-off build with `-PbuildNumber=N` or the `BUILD_NUMBER` environment variable:
+
+```powershell
+.\gradlew.bat -PbuildNumber=101 :app:assembleRelease
+```
+
+Increment `build-number.txt` for each new release. The current release is **PowerScreen WD 1.40** (build 100, versionCode 140), tagged `v1.40`.
 
 ## Architecture
 

@@ -1,0 +1,22 @@
+Selected adb logcat lines captured during the Windows -> Android projection.
+The Android main log buffer rolled over later in the test, so this file is a
+transcription of the relevant lines recorded while the session was active.
+
+12-29 22:58:25.906 I/MiraxSink(15199): RTSP << RTSP/1.0 200 OK | Server: MSMiracastSource/10.00.26100.10248 guid/0F01D987-9695-0002-A06D-1F0F9596DD01 | Session: 163757611 | CSeq: 183
+12-29 22:58:26.106 W/MiraxSink(15199): RTP gap_ms=198 au_since=13 from=/192.168.137.1
+12-29 22:58:26.320 I/MiraxH264(15199): keyframe queued 45672 idr_to_keyframe_ms=412
+12-29 22:58:26.332 I/MiraxH264(15199): submit_to_frame_ms=1104
+12-29 22:58:26.348 W/MiraxH264(15199): present hitch gap_ms=1108 ready=1 pending=0 in=8872 out=8871
+12-29 22:58:26.561 I/MiraxH264(15199): [DEBUG-a4f2] stats where=drain out=8881 in=8882 pending=0 awaitIdr=true fps=30 bitrate_kbps=310 submit_to_frame_ms=29 size=1340x800@60 released=8881 rendered=8791 scheduled=0 dropped=90 pending_peak=1 video_evictions=1321 audio_evictions=104
+12-29 22:58:27.561 I/MiraxH264(15199): [DEBUG-a4f2] stats where=drain out=8883 in=8885 pending=0 awaitIdr=false fps=24 bitrate_kbps=394 submit_to_frame_ms=439 size=1340x800@60 dropped=92
+
+Status transitions observed from DebugCommand broadcasts:
+
+result command=status status=accepted owner=HELPER phase=READY helper=true shizukuRunning=false shizukuAuthorized=false rootAvailable=false advertising=false picture=false
+result command=status status=accepted owner=HELPER phase=ADVERTISING helper=true ... advertising=true picture=false
+result command=status status=accepted owner=HELPER phase=CONNECTED helper=true ... advertising=true picture=true
+
+UIBC contact reports observed from adb input tap 188 770:
+
+I/MiraxUibc(15199): writeContacts: 1 contacts
+I/MiraxUibc(15199): wrote 200 bytes (usage=0)

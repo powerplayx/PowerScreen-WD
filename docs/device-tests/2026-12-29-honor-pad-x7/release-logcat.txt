@@ -1,0 +1,39 @@
+﻿--------- beginning of main
+12-29 23:03:54.260 D/MiraxPrivilege(18524): Helper UID query: Helper is not listening
+12-29 23:03:56.361 D/MiraxPrivilege(18524): Helper UID query: Helper is not listening
+12-29 23:03:58.366 D/MiraxPrivilege(18524): Helper UID query: Helper is not listening
+12-29 23:04:00.377 D/MiraxPrivilege(18524): Helper UID query: Helper is not listening
+12-29 23:04:02.386 D/MiraxPrivilege(18524): Helper UID query: Helper is not listening
+12-29 23:04:04.394 D/MiraxPrivilege(18524): Helper UID query: Helper is not listening
+12-29 23:04:04.777 I/MiraxHelper(18863): starting uid=2000
+12-29 23:04:04.971 I/MiraxHelper(18863): listening on /127.0.0.1:24638
+12-29 23:04:06.433 I/MiraxPrivilege(18524): Helper state: absent -> running uid=2000
+12-29 23:04:15.772 I/MiraxSink(18524): stop (restart)
+12-29 23:04:15.777 I/MiraxHelper(18863): advertise name="Honor Pad X7" modes=1340x800@60,1600x1200@30,1600x1200@60,1920x1080@24,1920x1080@25,1920x1080@30,1920x1080@50,1920x1080@60,1920x1200@30,1920x1200@60
+12-29 23:04:15.779 D/MiraxWfdBeacon(18863): setWpsConfigMethodsSupported not available on this API level
+12-29 23:04:15.779 I/MiraxWfdBeacon(18863): WFD info WFD enabled: true
+12-29 23:04:15.779 I/MiraxWfdBeacon(18863):  WFD DeviceInfo: 17
+12-29 23:04:15.779 I/MiraxWfdBeacon(18863):  WFD CtrlPort: 7236
+12-29 23:04:15.779 I/MiraxWfdBeacon(18863):  WFD MaxThroughput: 50
+12-29 23:04:15.779 I/MiraxWfdBeacon(18863):  WFD R2 DeviceInfo: -1 name="Honor Pad X7" pairing=UNPAIRED
+12-29 23:04:15.799 I/MiraxWfdBeacon(18863): setDeviceName success
+12-29 23:04:15.800 W/MiraxWfdBeacon(18863): removeGroup failed reason=2
+12-29 23:04:15.806 I/MiraxWfdBeacon(18863): setWfdInfo success
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): setMiracastMode sink unavailable on this WifiManager
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): java.lang.NoSuchMethodException: android.net.wifi.WifiManager.setMiracastMode [int]
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at java.lang.Class.getMethod(Class.java:2947)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at java.lang.Class.getMethod(Class.java:2447)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at com.powerscreen.wd.wfd.PrimarySinkBeacon.setMiracastMode(PrimarySinkBeacon.java:963)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at com.powerscreen.wd.wfd.PrimarySinkBeacon.setMiracastModeSink(PrimarySinkBeacon.java:947)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at com.powerscreen.wd.wfd.PrimarySinkBeacon.-$$Nest$msetMiracastModeSink(PrimarySinkBeacon.java:0)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at com.powerscreen.wd.wfd.PrimarySinkBeacon$2.onSuccess(PrimarySinkBeacon.java:890)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler.handleMessage(WifiP2pManager.java:2044)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at android.os.Looper.loopOnce(Looper.java:232)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at android.os.Looper.loop(Looper.java:317)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at com.powerscreen.wd.helper.Helper.main(Helper.java:152)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-29 23:04:15.808 D/MiraxWfdBeacon(18863): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:369)
+12-29 23:04:15.809 I/MiraxWfdBeacon(18863): addExternalApprover broadcast pairingState=UNPAIRED
+12-29 23:04:15.810 D/MiraxWfdBeacon(18863): approver attached ff:ff:ff:ff:ff:ff
+12-29 23:04:15.811 I/MiraxWfdBeacon(18863): startListening success; Primary Sink on port 7236

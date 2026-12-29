@@ -1,0 +1,17 @@
+﻿PowerScreen WD device-test environment (captured 2026-12-29 after teardown)
+Host: LEGION-GO-W11
+OS: Microsoft Windows NT 10.0.26300.0
+Build: 26300.10253
+
+Wi-Fi driver capability (netsh wlan show drivers):
+Interface name: Wi-Fi 2
+Radio types supported     : 802.11b 802.11a 802.11g 802.11n 802.11ac 802.11ax
+Wireless Display Supported: Yes (Graphics Driver: Yes, Wi-Fi Driver: Yes)
+
+Wi-Fi Direct virtual adapters after teardown:
+Local Area Connection* 11: Disconnected
+Local Area Connection* 12: Disconnected
+
+Windows WLAN AutoConfig events at end of session:
+2026-12-29 23:01:45 id=11004: Wireless security stopped.  Network Adapter: Microsoft Wi-Fi Direct Virtual Adapter #4 Interface GUID: {7adeb3a9-3fda-4f0b-8f17-74f18bcf4364} Local MAC Address: 4E:82:A9:DC:EB:8B Network SSID: DIRECT-gHLEGION-GO-W11WLWM BSS Type: Infrastructure Security Hint: The operation was successful. 
+2026-12-29 23:01:46 id=8003: WLAN AutoConfig service has successfully disconnected from a wireless network.  Network Adapter: Microsoft Wi-Fi Direct Virtual Adapter #4 Interface GUID: {7adeb3a9-3fda-4f0b-8f17-74f18bcf4364} Connection Mode: Manual connection with a profile Profile Name: WFD_GROUP_OWNER_PROFILE SSID: DIRECT-gHLEGION-GO-W11WLWM BSS Type: Infrastructure Reason: The network is disconnected by the user. 

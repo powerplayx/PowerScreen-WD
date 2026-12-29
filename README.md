@@ -131,4 +131,8 @@ The upstream repository and detailed protocol documentation are at <https://gith
 
 ## Verification status
 
-The repository's automated JVM tests and Android build are the verification gates available without a device. Hardware projection must be verified on the target Android device and Windows PC; Wi-Fi Direct, firmware, and OEM policy differences cannot be reproduced in host-side tests. See the final hand-off in the commit/response for the exact commands and results from this build.
+The repository's automated JVM tests and Android build are the host-side verification gates.
+
+**Hardware test completed 2026-12-29:** on an HONOR Pad X7 (`JMS-L09`, Android 15) with a Windows 11 PC, the debug build completed a real Windows → Android Miracast session at **1340×800 @ 60 Hz**, including live H.264 playback, UIBC touch-report transmission, control panel, and clean disconnect. The release APK was also installed, accepted the ADB helper, and advertised successfully. See the [device test report](docs/device-tests/2026-12-29-honor-pad-x7/README.md) for screenshots, evidence, and unresolved observations (including a possible UIBC pointer-mapping issue under DPI scaling).
+
+A Xiaomi Pad 5 running unrooted Android 13 is **not supported**: this APK requires Android 14+, and stock Android 13 does not grant the required WFD advertising permission. Device-specific behavior still varies by OEM firmware and Wi-Fi hardware; test on the actual target device before relying on it.

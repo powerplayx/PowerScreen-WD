@@ -1,0 +1,124 @@
+package com.powerscreen.wd.session
+
+import android.util.Log
+
+/**
+ * Tracks the ephemeral state of an in-progress or active P2P/RTSP connection attempt.
+ * Destroyed and recreated when a connection ends or is reset.
+ * Deep module: exposes a small interface (ConnectionPhase) over a complex lifecycle implementation.
+ */
+internal class ActiveConnectionState {
+    private companion object {
+        private const val TAG = "ActiveConnectionState"
+    }
+
+    private var _phase: ConnectionPhase = ConnectionPhase.NONE
+    val phase: ConnectionPhase
+        get() = _phase
+
+    val isConnected: Boolean
+        get() = _phase == ConnectionPhase.PLAYING
+
+    /** Whether the latest requested foreground presentation has been acknowledged. */
+    var picturePresented: Boolean = false
+        private set
+
+    /** Require fresh presentation confirmation for an explicit return to the connected picture. */
+    fun requestProjectionPresentation() {
+        picturePresented = false
+        awayOnHomeScreen = false
+    }
+
+    /** Confirm that the connected picture reached the foreground, not merely that launch was requested. */
+    fun onProjectionPresented() {
+        if (isConnected) {
+            picturePresented = true
+            awayOnHomeScreen = false
+        }
+    }
+
+    private var _selectedMode: VideoMode? = null
+    val selectedMode: VideoMode?
+        get() = _selectedMode
+
+    private var connectionOfferInternal: FrozenAvcOffer? = null
+    /** Offer frozen for this connection, or null before an M3 offer is frozen. */
+    val connectionOffer: FrozenAvcOffer?
+        get() = connectionOfferInternal
+
+    var awayOnHomeScreen: Boolean = false
+        private set
+
+    val awayOnHomeScreenState: Boolean
+        get() = awayOnHomeScreen
+
+    fun setAwayOnHomeScreen(value: Boolean) {
+        awayOnHomeScreen = value
+    }
+
+    var controlPanelExpanded: Boolean = false
+        private set
+
+    val controlPanelExpandedState: Boolean
+        get() = controlPanelExpanded
+
+    /** Set panel visibility. */
+    fun setControlPanelExpanded(value: Boolean) {
+        controlPanelExpanded = value
+    }
+
+    fun onPrePlayProgress() {
+        if (_phase == ConnectionPhase.NONE) {
+            _phase = ConnectionPhase.NEGOTIATING
+        }
+    }
+
+    /** Freezes the wire offer once per run. A preferred hint is not a source selection. */
+    fun freezeOffer(offeredModes: Set<VideoMode>, preferredMode: VideoMode?, touchEnabled: Boolean) {
+        if (connectionOfferInternal != null || _phase == ConnectionPhase.PLAYING || _phase == ConnectionPhase.ENDED) return
+        _phase = ConnectionPhase.OFFER_FROZEN
+        connectionOfferInternal = FrozenAvcOffer.prepare(offeredModes, preferredMode, touchEnabled)
+        _selectedMode = null
+    }
+
+    fun onPlayStarted() {
+        if (_phase == ConnectionPhase.OFFER_FROZEN || _phase == ConnectionPhase.NEGOTIATING || _phase == ConnectionPhase.NONE) {
+            _phase = ConnectionPhase.PLAYING
+            awayOnHomeScreen = false
+        } else {
+            Log.w(TAG, "onPlayStarted called in invalid phase $_phase, ending connection")
+            _phase = ConnectionPhase.ENDED
+        }
+    }
+
+    fun onConnectionEnded() {
+        _phase = ConnectionPhase.ENDED
+        picturePresented = false
+        controlPanelExpanded = false
+        awayOnHomeScreen = false
+        _selectedMode = null
+        connectionOfferInternal = null
+    }
+
+    /** Requires frozen membership for RTSP runs, preserving direct legacy input without an M3 offer. */
+    fun onSourceSelectedMode(mode: VideoMode) {
+        val offer = connectionOfferInternal
+        if (offer != null && mode !in offer) {
+            Log.w(TAG, "Ignoring selection outside the frozen offer: ${mode.format()}")
+            return
+        }
+        _selectedMode = mode
+    }
+
+    fun enterPlay(): Boolean {
+        awayOnHomeScreen = false
+        return true
+    }
+
+    /** Close an expanded control panel without affecting the connection. */
+    fun onSystemBack() {
+        if (isConnected) {
+            controlPanelExpanded = false
+        }
+    }
+}

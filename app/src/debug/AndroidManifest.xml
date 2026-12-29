@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity
+            android:name=".ui.projection.PictureActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity-alias
+            android:name=".PictureActivity"
+            android:targetActivity=".ui.projection.PictureActivity"
+            android:exported="true"
+            android:label="@string/picture_title"
+            tools:replace="android:exported" />
+        <!-- Debug-only adb verification commands (ADR 0012); release never declares this receiver. -->
+        <receiver
+            android:name=".debug.DebugCommandReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.powerscreen.wd.debug.COMMAND" />
+                <action android:name="com.powerscreen.wd.mock.PROJECTION" />
+            </intent-filter>
+        </receiver>
+        <activity
+            android:name="com.powerscreen.wd.standbyprobe.StandbyProbeActivity"
+            android:exported="false"
+            android:hardwareAccelerated="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|locale|layoutDirection"
+            android:theme="@style/Theme.Mirax" />
+    </application>
+</manifest>

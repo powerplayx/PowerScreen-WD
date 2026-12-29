@@ -1,0 +1,275 @@
+package com.powerscreen.wd.ui.home
+
+import android.content.Intent
+import android.content.res.Configuration
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.widget.EditText
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.powerscreen.wd.MiraxApp
+import com.powerscreen.wd.SessionHost
+import com.powerscreen.wd.databinding.ActivityMainBinding
+import com.powerscreen.wd.host.HostEnvironment
+import com.powerscreen.wd.session.AppLanguage
+import com.powerscreen.wd.session.DeviceNameReport
+import com.powerscreen.wd.session.MiraxDisplayReport
+import com.powerscreen.wd.session.SessionAction
+import com.powerscreen.wd.session.SystemLocaleReport
+import com.powerscreen.wd.ui.projection.PictureActivity
+
+/**
+ * Slim Android lifecycle shell over the home hosts.
+ *
+ * Renders [MiraxSession][com.powerscreen.wd.session.MiraxSession] and forwards user actions.
+ * Narrow windows replace the page. Wide windows keep a 50/50 split for settings,
+ * while Standby occupies the full window. Spacing, chips, and the hamburger
+ * drawer follow the dashboard visual system.
+ */
+class MainActivity : AppCompatActivity() {
+    internal lateinit var binding: ActivityMainBinding
+        private set
+    internal val navigation = MainNavigationController(this)
+    internal val standby = StandbyHomeHost(this)
+    internal val settings = SettingsPagesHost(this)
+    internal val history = ConnectionHistoryPageHost(this)
+
+    internal var activityStarted = false
+    internal var enableBallWhenOverlayGranted = false
+    internal var appliedAppLanguage: AppLanguage? = null
+        private set
+    private var justCreated = false
+
+    internal fun isBindingInitialized(): Boolean = ::binding.isInitialized
+    internal fun isCurrentInstance(): Boolean = instance === this
+    internal fun superDispatchTouchEvent(ev: MotionEvent): Boolean = super.dispatchTouchEvent(ev)
+
+    /**
+     * @param event Hardware key input for the active window.
+     * @return True when Escape dismisses the drawer, otherwise the normal dispatch result.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_ESCAPE && navigation.drawerOpen && standby.mediaEditor == null) {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) navigation.closeDrawer()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (standby.mediaEditor == null && navigation.onDrawerSwipe(ev)) {
+            return true
+        }
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN && !finishBroadcastNameEditingIfTapOutside(ev)) {
+            navigation.rejectDrawerSwipe()
+            return true
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    /**
+     * Tap outside the name field (and outside the IME) commits like keyboard Done.
+     *
+     * Persist and clear focus only — do not render / rebuild the drawer here.
+     * A synchronous rebuild on ACTION_DOWN destroys the view under the finger
+     * (Menu, drawer rows), so the click never lands and navigation sticks on
+     * Broadcast. The click target's own handler will render afterwards.
+     * @param ev Original touch event.
+     * @return Whether dispatch can continue without a failed editing handoff.
+     */
+    private fun finishBroadcastNameEditingIfTapOutside(ev: MotionEvent): Boolean {
+        val field = currentFocus as? EditText ?: return true
+        if (field.tag != "name" || touchHitsView(ev, field)) {
+            return true
+        }
+        return navigation.finishEditingBeforeNavigation()
+    }
+
+    private fun touchHitsView(ev: MotionEvent, view: View): Boolean {
+        val onScreen = IntArray(2)
+        view.getLocationOnScreen(onScreen)
+        val x = ev.rawX
+        val y = ev.rawY
+        return x >= onScreen[0] && x < onScreen[0] + view.width &&
+            y >= onScreen[1] && y < onScreen[1] + view.height
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        navigation.keepDashboardBelowSystemBars()
+        navigation.restoreState(savedInstanceState)
+        binding.menuButton.setOnClickListener { navigation.openDrawer() }
+        navigation.onStartBack()
+        navigation.onEndBack()
+        binding.drawerScrim.setOnClickListener { navigation.closeDrawer() }
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    navigation.onDashboardBack(this)
+                }
+            },
+        )
+        val session = MiraxApp.instance.session
+        refreshEnvironmentInputs()
+        session.handle(SessionAction.OpenApp)
+        refreshPrivilege()
+        justCreated = true
+        navigation.render(session.snapshot())
+        lifecycleScope.launch {
+            session.historyLoadState.collect {
+                if (activityStarted && (navigation.page == Page.HISTORY || navigation.page == Page.HISTORY_LOG || navigation.drawerOpen)) renderFromHost()
+            }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            navigation.syncSystemBars()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (isBindingInitialized()) {
+            standby.notifyDisplayChanged()
+            navigation.refreshDashboardInsets()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        PictureActivity.current()?.releaseGestureProtectionForCover()
+        activityStarted = true
+        instance = this
+        showing = true
+        standby.registerDisplayListener()
+        standby.observeStandbyTheme()
+        navigation.rootExit.reset()
+        refreshEnvironmentInputs()
+        if (!justCreated) {
+            refreshPrivilege()
+        } else {
+            justCreated = false
+        }
+        val session = MiraxApp.instance.session
+        if (enableBallWhenOverlayGranted && !session.snapshot().showOverlayPermissionReminder) {
+            enableBallWhenOverlayGranted = false
+            session.handle(SessionAction.SetFloatingBallEnabled(true))
+        }
+        val snapshot = SessionHost.openedMiraxDashboard(this)
+        navigation.render(snapshot)
+        standby.afterRenderStarted(snapshot)
+        settings.bindLanguagePreference()
+    }
+
+    /**
+     * Retry an unseen picture when the launcher reuses the already-started dashboard.
+     *
+     * @param intent latest launcher intent
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (showing) {
+            navigation.render(SessionHost.openedMiraxDashboard(this))
+        }
+    }
+
+    override fun onStop() {
+        activityStarted = false
+        standby.onStop(MiraxApp.instance.session.snapshot())
+        if (instance === this) {
+            SessionHost.onStandbyForegroundVisible(false)
+            instance = null
+            showing = false
+        }
+        super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        navigation.saveState(outState)
+    }
+
+    private fun renderFromHost() {
+        if (!showing || !isBindingInitialized()) {
+            return
+        }
+        navigation.render(MiraxApp.instance.session.snapshot())
+    }
+
+    internal fun refreshEnvironmentInputs() {
+        val session = MiraxApp.instance.session
+        session.report(SystemLocaleReport(HostEnvironment.isSystemTraditionalChinese(this)))
+        session.report(DeviceNameReport(HostEnvironment.readDeviceName(this)))
+        session.report(MiraxDisplayReport(binding.root.display?.displayId ?: 0))
+        applyResolvedLanguage(session.snapshot().appLanguage)
+    }
+
+    internal fun applyResolvedLanguage(language: AppLanguage) {
+        if (appliedAppLanguage == language) {
+            return
+        }
+        HostEnvironment.applyAppLanguage(language)
+        appliedAppLanguage = language
+    }
+
+    internal fun refreshPrivilege() {
+        SessionHost.refreshPrivilegeAndSurfaces(this)
+    }
+
+    companion object {
+        internal const val AUTO_WAIT_MS = 2_000L
+        internal const val LEAVE_APP_CONFIRM_MS = 2_000L
+        internal const val CLOCK_SKEW_MS = 50L
+        internal const val MIN_CLOCK_DELAY_MS = 1_000L
+        internal const val STATE_PAGE = "dashboard_page"
+        internal const val STATE_HOME = "dashboard_home"
+        internal const val PERMISSION_GUIDE_URL =
+            "https://github.com/Morishima-Yoru/Mirax#other-privilege-paths"
+
+        @Volatile
+        private var showing: Boolean = false
+
+        @Volatile
+        private var instance: MainActivity? = null
+
+        fun isShowing(): Boolean = showing
+
+        fun refreshIfShowing() {
+            val activity = instance ?: return
+            activity.runOnUiThread { activity.renderFromHost() }
+        }
+
+        /**
+         * Refreshes the current resolved failure presentation, including primary copy and scene flags.
+         * Never re-runs Activity/session render, commit, broadcast, idle, or navigation work.
+         */
+        fun refreshPrePlayFailureOnly() {
+            val activity = instance ?: return
+            val view = activity as? AppCompatActivity ?: return
+            if (view.isFinishing || view.isDestroyed) return
+            view.runOnUiThread {
+                if (view.isFinishing || view.isDestroyed) return@runOnUiThread
+                activity.standby.refreshPrePlayFailureViews()
+            }
+        }
+
+        internal fun dialogHost(): MainActivity? {
+            val activity = instance
+            return if (activity != null && !activity.isFinishing) activity else null
+        }
+
+        internal fun currentInstanceForTest(): MainActivity? = instance
+        internal fun clearInstanceForTest() { instance = null }
+        internal fun restoreInstanceForTest(activity: MainActivity?) { instance = activity }
+    }
+}

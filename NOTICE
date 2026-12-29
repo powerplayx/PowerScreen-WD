@@ -1,0 +1,19 @@
+PowerScreen WD
+Copyright (c) 2026 PowerScreen project contributors
+
+This product includes software derived from Mirax:
+  https://github.com/Morishima-Yoru/Mirax
+  Upstream revision: b4cf113 (shallow clone used for this distribution)
+  Copyright (c) 2026 Trinitrix
+  Licensed under the MIT License. The full permission notice is in LICENSE.
+
+Modifications in this distribution include:
+  - renamed Android package/application ID from me.trinitrix.mirax to com.powerscreen.wd;
+  - renamed helper module namespace and source packages;
+  - new PowerScreen WD app name, launcher/adaptive icon, mark, and default palette;
+  - PowerScreen receiver naming defaults and brand strings in the receiver UI;
+  - updated versioning, README, AGENTS guide, and provenance notice.
+
+The Miracast sink implementation, privileged helper, RTSP state machine,
+codec pipeline, UI architecture, tests, and protocol documentation originate
+from the upstream project. They are used and modified under the MIT License.

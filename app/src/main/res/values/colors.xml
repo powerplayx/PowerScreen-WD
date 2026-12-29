@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mirax_background">#FF0D1417</color>
+    <color name="mirax_surface">#FF172226</color>
+    <color name="mirax_pane">#FF111B1F</color>
+    <color name="mirax_on_surface">#FFE7F1F2</color>
+    <color name="mirax_muted">#FF93A5AA</color>
+    <color name="mirax_hint">#FFB4C5C9</color>
+    <color name="mirax_accent">#FF2CC8B6</color>
+    <color name="mirax_on_accent">#FF031614</color>
+    <color name="mirax_link">#FF83E3D8</color>
+    <color name="mirax_chip_text">#FFD2F8F3</color>
+    <color name="mirax_log">#FFC6E2E4</color>
+    <color name="mirax_bad">#FFE7A0A0</color>
+    <color name="mirax_stop">#FF23343A</color>
+    <color name="mirax_chip">#0DFFFFFF</color>
+    <color name="mirax_chip_on">#382CC8B6</color>
+    <color name="mirax_frame">#08FFFFFF</color>
+    <color name="mirax_stroke">#1FE8EAED</color>
+    <color name="mirax_field_line">#47E8EAED</color>
+    
+    <!-- Widget status background colors -->
+    <color name="widget_bg_off">#FF172226</color>
+    <color name="widget_bg_advertising">#FF234B46</color>
+    <color name="widget_bg_connected">#FF1A4D2E</color>
+    <color name="widget_bg_unavailable">#FF4A2D2D</color>
+</resources>

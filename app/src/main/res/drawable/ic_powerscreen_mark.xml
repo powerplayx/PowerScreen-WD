@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- PowerScreen WD: a display receiving a wireless signal. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M31,29 H77 A7,7 0 0 1 84,36 V64 A7,7 0 0 1 77,71 H31 A7,7 0 0 1 24,64 V36 A7,7 0 0 1 31,29 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M41,81 H67 M54,71 V81" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38,53.5 A3.5,3.5 0 1 1 38,60.5 A3.5,3.5 0 1 1 38,53.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:pathData="M44,51 A10,10 0 0 1 54,61 M48,45 A16,16 0 0 1 60,57" />
+</vector>

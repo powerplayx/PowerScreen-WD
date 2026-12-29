@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <queries>
+        <provider android:authorities="com.powerscreen.wd.helper.rendezvous" />
+    </queries>
+    <!-- Keep the explicit runner entry: it merges with the DSL-injected one and retains the custom entry below. -->
+    <instrumentation
+        android:name="androidx.test.runner.AndroidJUnitRunner"
+        android:targetPackage="com.powerscreen.wd" />
+    <instrumentation
+        android:name="com.powerscreen.wd.helper.HelperCommandOtherApp"
+        android:targetPackage="com.powerscreen.wd.test" />
+</manifest>
